@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Cart</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body {
+      background: #f5f7fa;
+    }
+
+    .cart-item img {
+      width: 80px;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+
+    .qty-btn {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+    }
+  </style>
+</head>
+
+<body class="bg-light">
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark px-4 sticky-top">
+
+  <a class="navbar-brand" href="index.html">🛍️ Hijab Store</a>
+
+  <div class="ms-auto d-flex align-items-center flex-wrap">
+    <a class="text-white me-3" href="index.html">Home</a>
+    <a class="text-white me-3" href="products.html">Products</a>
+    <a class="text-white me-3" href="cart.html">Cart</a>
+    <a class="text-white me-3" href="checkout.html">Checkout</a>
+    <a class="text-white me-3" href="about.html">About</a>
+    <a class="text-white me-3" href="contact.html">Contact</a>
+
+    <!-- CART BUTTON -->
+    <button class="btn btn-light position-relative" onclick="toggleCart()">
+      🛒
+      <span id="cart-count"
+        class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+        0
+      </span>
+    </button>
+  </div>
+
+</nav>
+
+<div class="container mt-5">
+
+  <h2 class="text-center mb-4">🛒 Your Cart</h2>
+
+  <div id="cart-items"></div>
+
+  <div class="text-end mt-4">
+    <h4 id="total"></h4>
+  </div>
+
+  <div class="text-center mt-4">
+    <a href="checkout.html" class="btn btn-dark me-2">
+      Checkout ✅
+    </a>
+
+    <button onclick="clearCart()" class="btn btn-danger">
+      Clear Cart ❌
+    </button>
+  </div>
+
+</div>
+
+<script>
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+const container = document.getElementById("cart-items");
+const totalElement = document.getElementById("total");
+
+// DISPLAY CART
+function displayCart() {
+
+  container.innerHTML = "";
+
+  if (cart.length === 0) {
+    container.innerHTML = "<h5 class='text-center text-muted'>Cart is empty 😢</h5>";
+    totalElement.innerText = "";
+    return;
+  }
+
+  let total = 0;
+
+  cart.forEach((item, index) => {
+
+    total += item.price * item.qty;
+
+    container.innerHTML += `
+      <div class="card mb-3 p-3 cart-item">
+
+        <div class="d-flex align-items-center justify-content-between">
+
+          <div class="d-flex align-items-center">
+            <img src="${item.img}">
+            <div class="ms-3">
+              <h6>${item.name}</h6>
+              <small>${item.price} EGP</small>
+            </div>
+          </div>
+
+          <div class="d-flex align-items-center">
+
+            <button class="btn btn-outline-dark qty-btn"
+              onclick="decreaseQty(${index})">-</button>
+
+            <span class="mx-2">${item.qty}</span>
+
+            <button class="btn btn-outline-dark qty-btn"
+              onclick="increaseQty(${index})">+</button>
+
+          </div>
+
+          <div>
+            <b>${item.price * item.qty} EGP</b>
+          </div>
+
+          <button class="btn btn-danger btn-sm"
+            onclick="removeItem(${index})">
+            ❌
+          </button>
+
+        </div>
+
+      </div>
+    `;
+  });
+
+  totalElement.innerText = "Total: " + total + " EGP 💰";
+
+  localStorage.setItem("cart", JSON.stringify(cart));
+}
+
+// INCREASE
+function increaseQty(index) {
+  cart[index].qty++;
+  displayCart();
+}
+
+// DECREASE
+function decreaseQty(index) {
+  if (cart[index].qty > 1) {
+    cart[index].qty--;
+  } else {
+    cart.splice(index, 1);
+  }
+  displayCart();
+}
+
+// REMOVE
+function removeItem(index) {
+  cart.splice(index, 1);
+  displayCart();
+}
+
+// CLEAR
+function clearCart() {
+  if (confirm("Are you sure?")) {
+    localStorage.removeItem("cart");
+    cart = [];
+    displayCart();
+  }
+}
+
+// INIT
+displayCart();
+
+</script>
+
+</body>
+</html>
